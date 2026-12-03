@@ -38,6 +38,9 @@ export function AuthModal() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [blockedOAuthUrl, setBlockedOAuthUrl] = useState<string | null>(null);
   const popupWatcherRef = useRef<number | null>(null);
+  const customOAuthRef = useRef<{ configured: boolean; url?: string; fetchedAt: number } | null>(
+    null
+  );
 
   useEffect(() => {
     if (!authModalOpen) return;
@@ -128,7 +131,25 @@ export function AuthModal() {
     };
 
     window.addEventListener('message', handleOAuthMessage);
+
+    let cancelled = false;
+    fetch(`/api/auth/google/url?origin=${encodeURIComponent(window.location.origin)}`)
+      .then((res) => (res.ok ? (res.json() as Promise<{ configured?: boolean; url?: string }>) : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          customOAuthRef.current = {
+            configured: Boolean(data.configured),
+            url: data.url,
+            fetchedAt: Date.now(),
+          };
+        }
+      })
+      .catch(() => {
+        // Ignore prefetch error; falls back directly to Firebase Google Sign-In
+      });
+
     return () => {
+      cancelled = true;
       window.removeEventListener('message', handleOAuthMessage);
       if (popupWatcherRef.current !== null) {
         window.clearInterval(popupWatcherRef.current);
@@ -142,33 +163,35 @@ export function AuthModal() {
     setBusy(true);
     let keepBusyForPopup = false;
     try {
-      const resp = await fetch(
-        `/api/auth/google/url?origin=${encodeURIComponent(window.location.origin)}`
-      );
-      if (resp.ok) {
-        const data = (await resp.json()) as { configured?: boolean; url?: string };
-        if (data.configured && data.url) {
-          const popup = window.open(data.url, 'google_oauth_popup', 'width=520,height=680');
-          if (!popup) {
-            setBlockedOAuthUrl(data.url);
-          } else {
-            keepBusyForPopup = true;
-            if (popupWatcherRef.current !== null) {
-              window.clearInterval(popupWatcherRef.current);
-            }
-            popupWatcherRef.current = window.setInterval(() => {
-              if (popup.closed) {
-                if (popupWatcherRef.current !== null) {
-                  window.clearInterval(popupWatcherRef.current);
-                  popupWatcherRef.current = null;
-                }
-                setBusy(false);
-              }
-            }, 400);
+      const cachedOAuth = customOAuthRef.current;
+      const isFreshCustomOAuth =
+        cachedOAuth &&
+        cachedOAuth.configured &&
+        cachedOAuth.url &&
+        Date.now() - cachedOAuth.fetchedAt < 8 * 60 * 1000;
+
+      if (isFreshCustomOAuth && cachedOAuth.url) {
+        const popup = window.open(cachedOAuth.url, 'google_oauth_popup', 'width=520,height=680');
+        if (!popup) {
+          setBlockedOAuthUrl(cachedOAuth.url);
+        } else {
+          keepBusyForPopup = true;
+          if (popupWatcherRef.current !== null) {
+            window.clearInterval(popupWatcherRef.current);
           }
-          return;
+          popupWatcherRef.current = window.setInterval(() => {
+            if (popup.closed) {
+              if (popupWatcherRef.current !== null) {
+                window.clearInterval(popupWatcherRef.current);
+                popupWatcherRef.current = null;
+              }
+              setBusy(false);
+            }
+          }, 400);
         }
+        return;
       }
+
       try {
         await signInWithPopup(auth, googleProvider);
         setAuthModalOpen(false);

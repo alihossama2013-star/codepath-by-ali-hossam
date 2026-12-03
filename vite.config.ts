@@ -32,6 +32,9 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id: string) {
+            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+              return 'firebase-vendor';
+            }
             if (id.includes('node_modules/three')) return 'three-vendor';
             if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
               return 'motion-vendor';

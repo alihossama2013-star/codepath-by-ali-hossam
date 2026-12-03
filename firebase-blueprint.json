@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "LearnerWorkspace": {
+      "title": "LearnerWorkspace",
+      "description": "Private full-stack learner workspace record storing all CodePath progress, assessment scores, track video watch states, minted tokens, achievements, playground code, and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional learner display name.",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["learner"],
+          "description": "Fixed client role preventing self-assigned privilege escalation."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["en", "ar"],
+          "description": "Preferred UI language."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred UI color theme."
+        },
+        "progress": {
+          "type": "object",
+          "description": "Structured curriculum progress, exam scores, lab completions, and flashcard review schedule."
+        },
+        "tokens": {
+          "type": "object",
+          "description": "Map of minted digital tokens keyed by lesson ID."
+        },
+        "achievements": {
+          "type": "object",
+          "description": "Map of unlocked milestone achievements keyed by milestone ID."
+        },
+        "playgroundCode": {
+          "type": "object",
+          "description": "Saved HTML, CSS, and JS snippets from the coding playground."
+        },
+        "videoProgress": {
+          "type": "object",
+          "description": "Per-track anti-skip video watch frontier records."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "lang",
+        "theme",
+        "progress",
+        "tokens",
+        "achievements",
+        "playgroundCode",
+        "videoProgress",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearnerDraft": {
+      "title": "LearnerDraft",
+      "description": "Code draft for graduation projects or practice lab challenges owned by a verified learner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "draftKey": {
+          "type": "string",
+          "description": "Challenge or graduation project identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["graduation", "lab"],
+          "description": "Category of the saved code draft."
+        },
+        "html": {
+          "type": "string",
+          "description": "HTML source code.",
+          "maxLength": 50000
+        },
+        "css": {
+          "type": "string",
+          "description": "CSS source code.",
+          "maxLength": 50000
+        },
+        "js": {
+          "type": "string",
+          "description": "JavaScript source code.",
+          "maxLength": 50000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last save."
+        }
+      },
+      "required": ["uid", "draftKey", "kind", "html", "css", "js", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Read-only admin registry record provisioned out-of-band via Firebase Console.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LearnerWorkspace"
+      },
+      "description": "Private learner workspace documents isolated strictly per owner UID and readable globally only by the verified owner admin."
+    },
+    "/users/{userId}/drafts/{draftId}": {
+      "schema": {
+        "$ref": "#/entities/LearnerDraft"
+      },
+      "description": "Per-challenge coding workspace drafts gated on parent /users/{userId} existence and owner/admin isolation."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Locked admin role lookup collection (no client writes allowed)."
+    }
+  }
+}

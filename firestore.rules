@@ -1,0 +1,310 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'alihossama2013@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStringList(val, maxLen) {
+      return val is list &&
+        val.size() <= maxLen &&
+        (val.size() == 0 || (val[0] is string && val[0].size() <= 128));
+    }
+
+    function isValidPlaygroundCode(pg) {
+      return pg is map &&
+        pg.keys().hasAll(['html', 'css', 'js']) &&
+        pg.keys().hasOnly(['html', 'css', 'js']) &&
+        pg.html is string && pg.html.size() <= 40000 &&
+        pg.css is string && pg.css.size() <= 40000 &&
+        pg.js is string && pg.js.size() <= 40000;
+    }
+
+    function isValidProgressMap(p) {
+      return p is map &&
+        p.keys().hasAll([
+          'completedLessons',
+          'completedTrackVideos',
+          'passedTrackExams',
+          'trackExamScores',
+          'completedProjects',
+          'readLessons',
+          'passedExercises',
+          'passedSubExercises',
+          'quizScores',
+          'completionDates',
+          'activeLessonId',
+          'activeProjectId',
+          'activeMasteryLanguageId',
+          'activeMasteryTab',
+          'selectedLanguageId',
+          'lastView',
+          'activeLessonTab',
+          'selectedGoalPath',
+          'completedBugHunts',
+          'completedMiniProjects',
+          'completedSandboxTasks',
+          'flashcardReviews',
+          'activeLabTab',
+          'activeLabChallengeId'
+        ]) &&
+        p.keys().hasOnly([
+          'completedLessons',
+          'completedTrackVideos',
+          'passedTrackExams',
+          'trackExamScores',
+          'completedProjects',
+          'readLessons',
+          'passedExercises',
+          'passedSubExercises',
+          'quizScores',
+          'completionDates',
+          'activeLessonId',
+          'activeProjectId',
+          'activeMasteryLanguageId',
+          'activeMasteryTab',
+          'selectedLanguageId',
+          'lastView',
+          'activeLessonTab',
+          'selectedGoalPath',
+          'completedBugHunts',
+          'completedMiniProjects',
+          'completedSandboxTasks',
+          'flashcardReviews',
+          'activeLabTab',
+          'activeLabChallengeId'
+        ]) &&
+        isStringList(p.completedLessons, 300) &&
+        isStringList(p.completedTrackVideos, 20) &&
+        isStringList(p.passedTrackExams, 20) &&
+        p.trackExamScores is map && p.trackExamScores.size() <= 20 &&
+        isStringList(p.completedProjects, 20) &&
+        isStringList(p.readLessons, 300) &&
+        isStringList(p.passedExercises, 300) &&
+        isStringList(p.passedSubExercises, 500) &&
+        p.quizScores is map && p.quizScores.size() <= 300 &&
+        isStringList(p.completionDates, 3650) &&
+        p.activeLessonId is string && p.activeLessonId.size() <= 128 &&
+        p.activeProjectId is string && p.activeProjectId.size() <= 128 &&
+        p.activeMasteryLanguageId is string && p.activeMasteryLanguageId.size() <= 64 &&
+        p.activeMasteryTab is string && (p.activeMasteryTab == 'video' || p.activeMasteryTab == 'exam') &&
+        (p.selectedLanguageId == null || (p.selectedLanguageId is string && p.selectedLanguageId.size() <= 64)) &&
+        p.lastView is string && p.lastView.size() <= 32 &&
+        p.activeLessonTab is string && p.activeLessonTab.size() <= 32 &&
+        p.selectedGoalPath is string && p.selectedGoalPath.size() <= 64 &&
+        isStringList(p.completedBugHunts, 100) &&
+        isStringList(p.completedMiniProjects, 100) &&
+        isStringList(p.completedSandboxTasks, 100) &&
+        p.flashcardReviews is map && p.flashcardReviews.size() <= 300 &&
+        p.activeLabTab is string && p.activeLabTab.size() <= 32 &&
+        (p.activeLabChallengeId == null || (p.activeLabChallengeId is string && p.activeLabChallengeId.size() <= 128));
+    }
+
+    function isValidUserWorkspace(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'lang',
+          'theme',
+          'progress',
+          'tokens',
+          'achievements',
+          'playgroundCode',
+          'videoProgress',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'lang',
+          'theme',
+          'progress',
+          'tokens',
+          'achievements',
+          'playgroundCode',
+          'videoProgress',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.role is string && data.role == 'learner' &&
+        data.lang is string && (data.lang == 'en' || data.lang == 'ar') &&
+        data.theme is string && (data.theme == 'light' || data.theme == 'dark') &&
+        isValidProgressMap(data.progress) &&
+        data.tokens is map && data.tokens.size() <= 300 &&
+        data.achievements is map && data.achievements.size() <= 100 &&
+        isValidPlaygroundCode(data.playgroundCode) &&
+        data.videoProgress is map && data.videoProgress.size() <= 20 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserDraft(data, userId, draftId) {
+      return data.keys().hasAll([
+          'uid',
+          'draftKey',
+          'kind',
+          'html',
+          'css',
+          'js',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'draftKey',
+          'kind',
+          'html',
+          'css',
+          'js',
+          'updatedAt'
+        ]) &&
+        data.uid is string && isValidId(data.uid) && data.uid == userId &&
+        data.draftKey is string && isValidId(data.draftKey) && data.draftKey == draftId &&
+        data.kind is string && (data.kind == 'graduation' || data.kind == 'lab') &&
+        data.html is string && data.html.size() <= 50000 &&
+        data.css is string && data.css.size() <= 50000 &&
+        data.js is string && data.js.size() <= 50000 &&
+        data.updatedAt is timestamp;
+    }
+
+    // 3. Admins Collection (Locked Read-Only Lookup)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isBootstrappedAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // 4. Private Learner Workspaces Collection
+    match /users/{userId} {
+      // Single-doc read: strict PII isolation (owner or verified admin only)
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Collection query: secret database, strictly verified bootstrapped admin only (zero get/exists in list)
+      allow list: if isBootstrappedAdmin();
+
+      // Create own workspace doc with server timestamps and fixed 'learner' role
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserWorkspace(incoming(), userId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Action-based update (sync progress/workspace or admin support override)
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserWorkspace(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isOwner(userId) &&
+            incoming().email == request.auth.token.email &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'email',
+              'displayName',
+              'lang',
+              'theme',
+              'progress',
+              'tokens',
+              'achievements',
+              'playgroundCode',
+              'videoProgress',
+              'updatedAt'
+            ])
+          ) ||
+          isAdmin()
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // 5. Challenge & Graduation Code Drafts Subcollection (Master Gate Protected)
+      match /drafts/{draftId} {
+        allow get: if isValidId(userId) && isValidId(draftId) && (isOwner(userId) || isAdmin());
+
+        // Safe list check on resource.data without get/exists
+        allow list: if isBootstrappedAdmin() ||
+          (isVerifiedUser() && resource.data.uid == request.auth.uid);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(draftId) &&
+          isValidUserDraft(incoming(), userId, draftId) &&
+          incoming().uid == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(draftId) &&
+          isValidUserDraft(incoming(), userId, draftId) &&
+          incoming().uid == existing().uid &&
+          incoming().draftKey == existing().draftKey &&
+          incoming().kind == existing().kind &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          (
+            (isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'html',
+                'css',
+                'js',
+                'updatedAt'
+              ])
+            ) ||
+            isAdmin()
+          );
+
+        allow delete: if isValidId(userId) && isValidId(draftId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

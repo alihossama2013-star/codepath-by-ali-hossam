@@ -352,7 +352,8 @@ function buildInitialWorkspace() {
     }
   }
 
-  let safeLastView: ResumableView = remote.lastView ?? 'landing';
+  let safeLastView: ResumableView =
+    (remote.lastView as string) === 'stack3d' ? 'landing' : (remote.lastView ?? 'landing');
   if (
     safeLastView === 'graduation' &&
     (!candidateProject ||
@@ -682,7 +683,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ? p.selectedLanguageId
         : null;
 
-    const safeView: ResumableView = p.lastView ?? 'landing';
+    const safeView: ResumableView =
+      (p.lastView as string) === 'stack3d' ? 'landing' : (p.lastView ?? 'landing');
     const safeGoalPath: GoalPathId = p.selectedGoalPath ?? 'all';
     const safeLabTab: LabTab = p.activeLabTab ?? 'bughunt';
 
@@ -996,6 +998,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const setView = (nextView: AppView) => {
+    setOwnerVaultOpen(false);
     setViewState(nextView);
     const nextProgress: WorkspaceProgressPayload = {
       ...progressRef.current,

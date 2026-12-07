@@ -1,9 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Box, ChevronDown, ChevronUp, ImageOff } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { Box, ChevronDown, ChevronUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { Lesson } from '../data/types';
-import { LessonDiagram } from './LessonDiagram';
 import { EASE_SETTLE, SPRING_SNAPPY } from './MotionPrimitives';
 
 const Lesson3DConceptStage = lazy(() =>
@@ -215,13 +214,8 @@ interface LessonVisualProps {
 }
 
 export function LessonVisual({ lesson }: LessonVisualProps) {
-  const { t, lang } = useApp();
-  const [imgError, setImgError] = useState(false);
+  const { t } = useApp();
   const [show3D, setShow3D] = useState(true);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [lesson.id, lesson.imageUrl]);
 
   const primarySpecs = lesson.tagSpecs?.slice(0, 2) ?? [];
 
@@ -248,7 +242,7 @@ export function LessonVisual({ lesson }: LessonVisualProps) {
         </motion.button>
       </div>
 
-      {/* Interactive 3D Architecture Concept Stage */}
+      {/* Interactive 3D System Design Architecture Stage (sole visual model — no static explanation images) */}
       <AnimatePresence initial={false}>
         {show3D && (
           <motion.div
@@ -260,7 +254,7 @@ export function LessonVisual({ lesson }: LessonVisualProps) {
           >
             <Suspense
               fallback={
-                <div className="flex h-[320px] items-center justify-center rounded border border-[#E7E7E7] bg-[#F5F5F5] font-mono text-xs text-[#777777] dark:border-[#262626] dark:bg-[#141414] dark:text-[#A3A3A3]">
+                <div className="flex h-[360px] items-center justify-center rounded border border-[#E7E7E7] bg-[#F5F5F5] font-mono text-xs text-[#777777] dark:border-[#262626] dark:bg-[#141414] dark:text-[#A3A3A3]">
                   3D...
                 </div>
               }
@@ -270,58 +264,6 @@ export function LessonVisual({ lesson }: LessonVisualProps) {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Mixed Visual Showcase: Illustrated Concept Card + Unique Per-Lesson Technical Diagram */}
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        {lesson.imageUrl && (
-          <motion.figure
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.28, ease: EASE_SETTLE }}
-            className="flex flex-col justify-between overflow-hidden rounded border border-[#E7E7E7] bg-white lg:col-span-5 dark:border-[#262626] dark:bg-[#191919]"
-          >
-            <div>
-              <div className="border-b border-[#E7E7E7] bg-[#F5F5F5] px-4 py-2 text-[11px] font-medium text-[#777777] dark:border-[#262626] dark:bg-[#141414] dark:text-[#A3A3A3]">
-                {t.lesson.mixedVisualConceptLabel}
-              </div>
-              {!imgError ? (
-                <div className="bg-[#F5F5F5] p-3 dark:bg-[#111111]">
-                  <img
-                    src={lesson.imageUrl}
-                    alt={lesson.imageAlt?.[lang] ?? lesson.title[lang]}
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgError(true)}
-                    className="h-48 w-full rounded-sm border border-[#E7E7E7] object-cover dark:border-[#262626]"
-                  />
-                </div>
-              ) : (
-                <div className="flex h-48 flex-col items-center justify-center gap-2 bg-[#F5F5F5] text-[#777777] dark:bg-[#111111] dark:text-[#A3A3A3]">
-                  <ImageOff className="h-6 w-6" aria-hidden="true" />
-                  <span className="px-4 text-center text-xs">
-                    {lesson.imageAlt?.[lang] ?? lesson.title[lang]}
-                  </span>
-                </div>
-              )}
-            </div>
-            {lesson.imageCaption && (
-              <figcaption className="border-t border-[#E7E7E7] px-4 py-3 text-xs leading-relaxed text-[#777777] dark:border-[#262626] dark:text-[#A3A3A3]">
-                {lesson.imageCaption[lang]}
-              </figcaption>
-            )}
-          </motion.figure>
-        )}
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.28, delay: 0.05, ease: EASE_SETTLE }}
-          className={lesson.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'}
-        >
-          <LessonDiagram lesson={lesson} />
-        </motion.div>
-      </div>
 
       {/* Structural Tag Anatomy Visual */}
       {primarySpecs.length > 0 && (
@@ -423,4 +365,3 @@ export function LessonVisual({ lesson }: LessonVisualProps) {
     </section>
   );
 }
-

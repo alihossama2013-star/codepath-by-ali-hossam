@@ -23,9 +23,6 @@ const PlaygroundView = lazy(() =>
 const PracticeLabView = lazy(() =>
   import('./components/PracticeLabView').then((m) => ({ default: m.PracticeLabView }))
 );
-const Stack3DView = lazy(() =>
-  import('./components/Stack3DView').then((m) => ({ default: m.Stack3DView }))
-);
 const DashboardView = lazy(() =>
   import('./components/DashboardView').then((m) => ({ default: m.DashboardView }))
 );
@@ -49,7 +46,7 @@ function ViewFallback() {
 }
 
 function AppShell() {
-  const { view, t, authReady, user, cloudInitialLoaded } = useApp();
+  const { view, t, authReady, user, cloudInitialLoaded, isOwnerAdmin, ownerVaultOpen } = useApp();
 
   if (!authReady || (user && user.emailVerified && !cloudInitialLoaded)) {
     return (
@@ -69,39 +66,45 @@ function AppShell() {
     );
   }
 
+  const showingOwnerVaultPage = isOwnerAdmin && ownerVaultOpen;
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#111111] transition-colors duration-150 dark:bg-[#111111] dark:text-white">
       <Navbar />
 
-      <main className="flex-1">
-        <Suspense fallback={<ViewFallback />}>
-          <AnimatePresence mode="wait">
-            <PageReveal key={view}>
-              {view === 'landing' && <LandingView />}
-              {view === 'roadmap' && <RoadmapView />}
-              {view === 'lesson' && <LessonView />}
-              {view === 'graduation' && <GraduationProjectView />}
-              {view === 'track-mastery' && <TrackMasteryView />}
-              {view === 'playground' && <PlaygroundView />}
-              {view === 'lab' && <PracticeLabView />}
-              {view === 'stack3d' && <Stack3DView />}
-              {view === 'dashboard' && <DashboardView />}
-            </PageReveal>
-          </AnimatePresence>
-        </Suspense>
-      </main>
+      {showingOwnerVaultPage ? (
+        <main className="flex flex-1 flex-col">
+          <OwnerVaultModal />
+        </main>
+      ) : (
+        <>
+          <main className="flex-1">
+            <Suspense fallback={<ViewFallback />}>
+              <AnimatePresence mode="wait">
+                <PageReveal key={view}>
+                  {view === 'landing' && <LandingView />}
+                  {view === 'roadmap' && <RoadmapView />}
+                  {view === 'lesson' && <LessonView />}
+                  {view === 'graduation' && <GraduationProjectView />}
+                  {view === 'track-mastery' && <TrackMasteryView />}
+                  {view === 'playground' && <PlaygroundView />}
+                  {view === 'lab' && <PracticeLabView />}
+                  {view === 'dashboard' && <DashboardView />}
+                </PageReveal>
+              </AnimatePresence>
+            </Suspense>
+          </main>
 
-      {view !== 'stack3d' && (
-        <footer className="border-t border-[#E7E7E7] bg-white py-8 dark:border-[#262626] dark:bg-[#111111]">
-          <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-4 text-xs text-[#777777] sm:flex-row sm:px-6 lg:px-8 dark:text-[#A3A3A3]">
-            <span>{t.footer.copyright}</span>
-            <span>{t.footer.builtFor}</span>
-          </div>
-        </footer>
+          <footer className="border-t border-[#E7E7E7] bg-white py-8 dark:border-[#262626] dark:bg-[#111111]">
+            <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-4 text-xs text-[#777777] sm:flex-row sm:px-6 lg:px-8 dark:text-[#A3A3A3]">
+              <span>{t.footer.copyright}</span>
+              <span>{t.footer.builtFor}</span>
+            </div>
+          </footer>
+        </>
       )}
 
       <AuthModal />
-      <OwnerVaultModal />
     </div>
   );
 }

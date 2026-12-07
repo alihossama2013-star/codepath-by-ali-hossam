@@ -156,6 +156,34 @@
         }
       },
       "required": ["uid", "email", "createdAt"]
+    },
+    "OwnerSecretKey": {
+      "title": "OwnerSecretKey",
+      "description": "Owner-only private access/vault key mapped per learner UID, strictly isolated to the verified bootstrapped owner admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "secretKey": {
+          "type": "string",
+          "description": "Cryptographically random secret key visible exclusively to the verified owner.",
+          "minLength": 10,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "secretKey", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -176,6 +204,12 @@
         "$ref": "#/entities/AdminRecord"
       },
       "description": "Locked admin role lookup collection (no client writes allowed)."
+    },
+    "/ownerKeys/{userId}": {
+      "schema": {
+        "$ref": "#/entities/OwnerSecretKey"
+      },
+      "description": "Strictly owner-only secret user keys isolated exclusively for the verified bootstrapped admin account."
     }
   }
 }

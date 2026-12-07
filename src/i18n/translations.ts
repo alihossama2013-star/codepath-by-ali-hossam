@@ -8,7 +8,6 @@ export type AppView =
   | 'graduation'
   | 'playground'
   | 'lab'
-  | 'stack3d'
   | 'dashboard';
 
 export interface Translations {
@@ -20,7 +19,6 @@ export interface Translations {
     roadmap: string;
     playground: string;
     lab: string;
-    stack3d: string;
     dashboard: string;
     startLearning: string;
     continueLearning: string;
@@ -233,50 +231,29 @@ export interface Translations {
     headInfoLabel: string;
     interactiveLabel: string;
   };
-  playground: {
-    title: string;
-    subtitle: string;
-    templatesLabel: string;
-    runCode: string;
-    resetCode: string;
-    saveCode: string;
-    saved: string;
-    tabHtml: string;
-    tabCss: string;
-    tabJs: string;
-    previewTitle: string;
-    consoleTitle: string;
-    clearConsole: string;
-    consoleEmpty: string;
-    loadReachedLessonBtn: string;
-    reachedContextPrefix: string;
-    templates: {
-      id: string;
-      name: string;
-    }[];
-  };
-  stack3d: {
-    title: string;
-    subtitle: string;
-    hideControls: string;
-    showControls: string;
-    explodeLabel: string;
-    cameraLabel: string;
-    viewIsometric: string;
-    viewClient: string;
-    viewApi: string;
-    viewDatabase: string;
-    flowToggle: string;
-    flowActive: string;
-    flowPaused: string;
-    inspectHint: string;
-    layers: {
-      client: { title: string; detail: string };
-      api: { title: string; detail: string };
-      database: { title: string; detail: string };
+    playground: {
+      title: string;
+      subtitle: string;
+      templatesLabel: string;
+      runCode: string;
+      resetCode: string;
+      saveCode: string;
+      saved: string;
+      tabHtml: string;
+      tabCss: string;
+      tabJs: string;
+      previewTitle: string;
+      consoleTitle: string;
+      clearConsole: string;
+      consoleEmpty: string;
+      loadReachedLessonBtn: string;
+      reachedContextPrefix: string;
+      templates: {
+        id: string;
+        name: string;
+      }[];
     };
-  };
-  dashboard: {
+    dashboard: {
     title: string;
     subtitle: string;
     overallProgress: string;
@@ -607,6 +584,7 @@ export interface Translations {
     openConsoleBtn: string;
     refreshBtn: string;
     exportJsonBtn: string;
+    exportCsvBtn: string;
     searchPlaceholder: string;
     totalUsersLabel: string;
     totalCompletedLessonsLabel: string;
@@ -626,6 +604,37 @@ export interface Translations {
     playgroundHeading: string;
     selectLearnerHint: string;
     roleOwnerBadge: string;
+    roleLearnerLabel: string;
+    sheetLearners: string;
+    sheetExamMatrix: string;
+    formulaLabel: string;
+    rowsShownLabel: string;
+    colName: string;
+    colEmail: string;
+    colRole: string;
+    colLang: string;
+    colTheme: string;
+    colBestExam: string;
+    colQuizAvg: string;
+    colPlayground: string;
+    colUid: string;
+    colSecretKey: string;
+    colCoursesGot: string;
+    coursesEarnedTotalLabel: string;
+    secretKeyReveal: string;
+    secretKeyMask: string;
+    secretKeyOnlyYouNote: string;
+    rotateKeyBtn: string;
+    copyKeyBtn: string;
+    copiedKeyBtn: string;
+    closeFullBtn: string;
+    noCoursesYet: string;
+    earnedBadge: string;
+    inProgressLabel: string;
+    trackProgressHeading: string;
+    inspectorShow: string;
+    inspectorHide: string;
+    copyCellBtn: string;
   };
   footer: {
     copyright: string;
@@ -643,7 +652,6 @@ export const translations: Record<Language, Translations> = {
       roadmap: 'Roadmap',
       playground: 'Playground',
       lab: 'Practice Lab',
-      stack3d: '3D Architecture',
       dashboard: 'Dashboard',
       startLearning: 'Start Learning',
       continueLearning: 'Continue',
@@ -901,36 +909,6 @@ export const translations: Record<Language, Translations> = {
         { id: 'counter', name: 'JS Counter App' },
         { id: 'api', name: 'Async Data Fetch' },
       ],
-    },
-    stack3d: {
-      title: 'Full-Stack 3D Architecture',
-      subtitle: 'Inspect how Client, API Server, and Database layers communicate in a modern web application.',
-      hideControls: 'Hide Controls',
-      showControls: 'Show Controls',
-      explodeLabel: 'Layer Separation',
-      cameraLabel: 'Camera',
-      viewIsometric: 'Overview',
-      viewClient: 'Client',
-      viewApi: 'API Server',
-      viewDatabase: 'Database',
-      flowToggle: 'Data Flow',
-      flowActive: 'Active',
-      flowPaused: 'Paused',
-      inspectHint: 'Click any 3D tier in the scene to focus & inspect',
-      layers: {
-        client: {
-          title: 'Client Layer (Browser)',
-          detail: 'Renders HTML, CSS, and React UI. Sends HTTP requests to the API server.',
-        },
-        api: {
-          title: 'Application Layer (API Server)',
-          detail: 'Validates requests, runs business logic, and queries the database.',
-        },
-        database: {
-          title: 'Data Layer (Database)',
-          detail: 'Persists structured records reliably and returns query results.',
-        },
-      },
     },
     dashboard: {
       title: 'Student Dashboard',
@@ -1259,31 +1237,63 @@ export const translations: Record<Language, Translations> = {
       openOwnerVaultBtn: 'Open Secret Database',
     },
     ownerVault: {
-      title: 'Owner Secret Database Vault',
-      subtitle: 'Strictly isolated Firebase Firestore view authorized exclusively for the verified owner account.',
-      badgeSecret: 'Owner-Only Access',
-      openConsoleBtn: 'Open in Firebase Console',
-      refreshBtn: 'Refresh Records',
+      title: 'Ali Hossam Database — Excel Sheet',
+      subtitle: 'Live Firebase Firestore workbook authorized exclusively for the verified owner account.',
+      badgeSecret: 'Owner-Only Workbook',
+      openConsoleBtn: 'Firebase Console',
+      refreshBtn: 'Refresh',
       exportJsonBtn: 'Export JSON',
-      searchPlaceholder: 'Search by email, display name, or UID...',
-      totalUsersLabel: 'Stored Users',
-      totalCompletedLessonsLabel: 'Lessons Completed',
+      exportCsvBtn: 'Export Excel (.csv)',
+      searchPlaceholder: 'Filter rows by name, email, or UID...',
+      totalUsersLabel: 'Rows (Users)',
+      totalCompletedLessonsLabel: 'Total Lessons',
       totalExamsPassedLabel: 'Exams Passed',
       totalTokensLabel: 'Minted Tokens',
-      loadingText: 'Loading encrypted learner records from Firestore...',
-      emptyText: 'No matching user records stored yet.',
-      lastActiveLabel: 'Updated',
+      loadingText: 'Loading spreadsheet rows from Firestore...',
+      emptyText: 'No matching rows in this sheet.',
+      lastActiveLabel: 'Last Active',
       lessonsLabel: 'Lessons',
       videosLabel: 'Videos',
       projectsLabel: 'Projects',
       examsLabel: 'Exams',
       tokensLabel: 'Tokens',
-      achievementsLabel: 'Achievements',
+      achievementsLabel: 'Badges',
       draftsHeading: 'Saved Graduation & Lab Code Drafts',
       noDraftsText: 'No saved subcollection drafts for this learner.',
       playgroundHeading: 'Saved Playground Code',
-      selectLearnerHint: 'Select a learner record from the list to inspect detailed progress, exams, and saved code.',
+      selectLearnerHint: 'Click any spreadsheet row or cell to inspect drafts and saved code below.',
       roleOwnerBadge: 'Owner',
+      roleLearnerLabel: 'Learner',
+      sheetLearners: 'Sheet1 · Learners',
+      sheetExamMatrix: 'Sheet2 · Exam Matrix',
+      formulaLabel: 'fx',
+      rowsShownLabel: 'rows',
+      colName: 'Learner Name',
+      colEmail: 'Google Email',
+      colRole: 'Role',
+      colLang: 'Lang',
+      colTheme: 'Theme',
+      colBestExam: 'Best Exam %',
+      colQuizAvg: 'Quiz Avg %',
+      colPlayground: 'Code Lines',
+      colUid: 'Firebase UID',
+      colSecretKey: 'Secret Key (Owner)',
+      colCoursesGot: 'Courses Got',
+      coursesEarnedTotalLabel: 'Courses Earned',
+      secretKeyReveal: 'Show Keys',
+      secretKeyMask: 'Hide Keys',
+      secretKeyOnlyYouNote: 'Private key stored in owner-only vault — invisible to all learners.',
+      rotateKeyBtn: 'New Key',
+      copyKeyBtn: 'Copy Key',
+      copiedKeyBtn: 'Copied',
+      closeFullBtn: 'Close Workspace',
+      noCoursesYet: 'In Progress',
+      earnedBadge: 'Earned',
+      inProgressLabel: 'lessons',
+      trackProgressHeading: 'Courses & Track Completion',
+      inspectorShow: 'Show User Panel',
+      inspectorHide: 'Full Sheet Mode',
+      copyCellBtn: 'Copy Cell',
     },
     footer: {
       copyright: '© 2026 CodePath. All rights reserved.',
@@ -1299,7 +1309,6 @@ export const translations: Record<Language, Translations> = {
       roadmap: 'خارطة الطريق',
       playground: 'ساحة الكود',
       lab: 'معمل التدريب',
-      stack3d: 'البنية ثلاثية الأبعاد',
       dashboard: 'لوحة الطالب',
       startLearning: 'ابدأ التعلّم',
       continueLearning: 'متابعة',
@@ -1557,36 +1566,6 @@ export const translations: Record<Language, Translations> = {
         { id: 'counter', name: 'تطبيق عدّاد JS' },
         { id: 'api', name: 'محاكاة جلب البيانات' },
       ],
-    },
-    stack3d: {
-      title: 'البنية المعمارية ثلاثية الأبعاد',
-      subtitle: 'استكشف كيف تتواصل طبقات الواجهة والخادم وقاعدة البيانات في تطبيقات الويب الحديثة.',
-      hideControls: 'إخفاء التحكم',
-      showControls: 'إظهار التحكم',
-      explodeLabel: 'فصل الطبقات',
-      cameraLabel: 'الكاميرا',
-      viewIsometric: 'نظرة شاملة',
-      viewClient: 'الواجهة',
-      viewApi: 'الخادم API',
-      viewDatabase: 'قاعدة البيانات',
-      flowToggle: 'تدفق البيانات',
-      flowActive: 'نشط',
-      flowPaused: 'متوقف',
-      inspectHint: 'انقر على أي مجسّم في المشهد للتركيز وفحص وظيفته',
-      layers: {
-        client: {
-          title: 'طبقة العميل (المتصفح)',
-          detail: 'تعرض واجهة HTML و CSS و React وترسل طلبات HTTP إلى الخادم.',
-        },
-        api: {
-          title: 'طبقة التطبيق (خادم API)',
-          detail: 'تتحقق من الطلبات وتنفذ منطق العمل وتستعلم من قاعدة البيانات.',
-        },
-        database: {
-          title: 'طبقة البيانات (قاعدة البيانات)',
-          detail: 'تحفظ السجلات المنظمة بموثوقية وتعيد نتائج الاستعلامات.',
-        },
-      },
     },
     dashboard: {
       title: 'لوحة الطالب',
@@ -1915,19 +1894,20 @@ export const translations: Record<Language, Translations> = {
       openOwnerVaultBtn: 'فتح قاعدة البيانات السرية',
     },
     ownerVault: {
-      title: 'خزنة قاعدة البيانات السرية للمالك',
-      subtitle: 'عرض مباشر ومحمي من Firebase Firestore مصرح به حصرياً لحساب المالك الموثّق.',
-      badgeSecret: 'وصول المالك فقط',
-      openConsoleBtn: 'فتح في Firebase Console',
-      refreshBtn: 'تحديث السجلات',
+      title: 'قاعدة بيانات علي حسام — جدول Excel',
+      subtitle: 'جدول بيانات مباشر من Firebase Firestore مصرح به حصرياً لحساب المالك الموثّق.',
+      badgeSecret: 'جدول المالك فقط',
+      openConsoleBtn: 'Firebase Console',
+      refreshBtn: 'تحديث',
       exportJsonBtn: 'تصدير JSON',
-      searchPlaceholder: 'ابحث بالبريد أو الاسم أو UID...',
-      totalUsersLabel: 'المستخدمون المسجلون',
-      totalCompletedLessonsLabel: 'الدروس المكتملة',
+      exportCsvBtn: 'تصدير Excel (.csv)',
+      searchPlaceholder: 'تصفية الصفوف بالاسم أو البريد أو UID...',
+      totalUsersLabel: 'الصفوف (المستخدمون)',
+      totalCompletedLessonsLabel: 'إجمالي الدروس',
       totalExamsPassedLabel: 'الاختبارات المجتازة',
       totalTokensLabel: 'التوكنز المفتوحة',
-      loadingText: 'جاري تحميل السجلات المحمية من Firestore...',
-      emptyText: 'لا توجد سجلات مطابقة حالياً.',
+      loadingText: 'جاري تحميل صفوف الجدول من Firestore...',
+      emptyText: 'لا توجد صفوف مطابقة في هذا الجدول.',
       lastActiveLabel: 'آخر تحديث',
       lessonsLabel: 'الدروس',
       videosLabel: 'الفيديوهات',
@@ -1938,8 +1918,39 @@ export const translations: Record<Language, Translations> = {
       draftsHeading: 'مسودات أكواد التخرج والمعمل',
       noDraftsText: 'لا توجد مسودات محفوظة لهذا المتعلم.',
       playgroundHeading: 'أكواد ساحة التجربة المحفوظة',
-      selectLearnerHint: 'اختر سجل متعلم من القائمة لعرض تفاصيل الدروس والاختبارات والأكواد.',
+      selectLearnerHint: 'اضغط على أي صف أو خلية في الجدول لعرض المسودات والأكواد في الأسفل.',
       roleOwnerBadge: 'المالك',
+      roleLearnerLabel: 'متعلم',
+      sheetLearners: 'ورقة 1 · المتعلمون',
+      sheetExamMatrix: 'ورقة 2 · مصفوفة الاختبارات',
+      formulaLabel: 'fx',
+      rowsShownLabel: 'صف',
+      colName: 'اسم المتعلم',
+      colEmail: 'بريد Google',
+      colRole: 'الصلاحية',
+      colLang: 'اللغة',
+      colTheme: 'المظهر',
+      colBestExam: 'أعلى اختبار %',
+      colQuizAvg: 'معدل الكويز %',
+      colPlayground: 'أسطر الكود',
+      colUid: 'معرّف UID',
+      colSecretKey: 'المفتاح السري (للمالك)',
+      colCoursesGot: 'الكورسات المكتسبة',
+      coursesEarnedTotalLabel: 'إجمالي الكورسات',
+      secretKeyReveal: 'إظهار المفاتيح',
+      secretKeyMask: 'إخفاء المفاتيح',
+      secretKeyOnlyYouNote: 'مفتاح سري محفوظ في خزنة المالك فقط — لا يظهر لأي متعلم.',
+      rotateKeyBtn: 'تغيير المفتاح',
+      copyKeyBtn: 'نسخ المفتاح',
+      copiedKeyBtn: 'تم النسخ',
+      closeFullBtn: 'إغلاق القاعدة',
+      noCoursesYet: 'قيد الدراسة',
+      earnedBadge: 'مكتسب',
+      inProgressLabel: 'درس',
+      trackProgressHeading: 'الكورسات التي حصل عليها المتعلم',
+      inspectorShow: 'عرض تفاصيل المستخدم',
+      inspectorHide: 'ملء الجدول فقط',
+      copyCellBtn: 'نسخ الخلية',
     },
     footer: {
       copyright: '© 2026 CodePath. جميع الحقوق محفوظة.',

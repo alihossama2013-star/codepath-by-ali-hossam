@@ -11,7 +11,6 @@ export type ResumableView =
   | 'graduation'
   | 'playground'
   | 'lab'
-  | 'stack3d'
   | 'dashboard';
 export type LessonTab = 'learn' | 'practice' | 'assessment';
 export type MasteryTab = 'video' | 'exam';

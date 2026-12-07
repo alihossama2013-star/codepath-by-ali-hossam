@@ -75,4 +75,12 @@ describe('Firestore Security Rules - Dirty Dozen Assertions', () => {
     assert.match(rulesText, /val\[0\] is string && val\[0\]\.size\(\) <= 128/);
     assert.match(rulesText, /resource\.data\.uid == request\.auth\.uid/);
   });
+
+  it('13. Isolates /ownerKeys/{userId} secret keys strictly to isBootstrappedAdmin()', () => {
+    assert.match(
+      rulesText,
+      /match \/ownerKeys\/\{userId\}[\s\S]*allow get: if isValidId\(userId\) && isBootstrappedAdmin\(\);[\s\S]*allow list: if isBootstrappedAdmin\(\);/
+    );
+    assert.match(rulesText, /function isValidOwnerKey\(data, userId\)/);
+  });
 });

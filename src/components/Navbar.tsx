@@ -17,6 +17,7 @@ export function Navbar() {
     user,
     isOwnerAdmin,
     setAuthModalOpen,
+    ownerVaultOpen,
     setOwnerVaultOpen,
   } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -32,7 +33,6 @@ export function Navbar() {
     { id: 'roadmap', label: t.nav.roadmap },
     { id: 'playground', label: t.nav.playground },
     { id: 'lab', label: t.nav.lab },
-    { id: 'stack3d', label: t.nav.stack3d },
     { id: 'dashboard', label: t.nav.dashboard },
   ];
 
@@ -68,9 +68,10 @@ export function Navbar() {
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
           {navItems.map((item) => {
             const active =
-              view === item.id ||
-              (item.id === 'roadmap' &&
-                (view === 'lesson' || view === 'graduation' || view === 'track-mastery'));
+              !ownerVaultOpen &&
+              (view === item.id ||
+                (item.id === 'roadmap' &&
+                  (view === 'lesson' || view === 'graduation' || view === 'track-mastery')));
             return (
               <button
                 key={item.id}
@@ -101,10 +102,14 @@ export function Navbar() {
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
-              onClick={() => setOwnerVaultOpen(true)}
+              onClick={() => setOwnerVaultOpen(!ownerVaultOpen)}
               aria-label={t.auth.openOwnerVaultBtn}
               title={t.auth.openOwnerVaultBtn}
-              className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded bg-[#111111] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#2B2B2B] sm:inline-flex dark:bg-white dark:text-[#111111] dark:hover:bg-[#E7E7E7]"
+              className={`hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-2.5 text-xs font-medium transition-colors sm:inline-flex ${
+                ownerVaultOpen
+                  ? 'bg-[#166534] text-white dark:bg-[#22C55E] dark:text-[#081C0E]'
+                  : 'bg-[#111111] text-white hover:bg-[#2B2B2B] dark:bg-white dark:text-[#111111] dark:hover:bg-[#E7E7E7]'
+              }`}
             >
               <Database className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">{t.auth.openOwnerVaultBtn}</span>
@@ -234,11 +239,9 @@ export function Navbar() {
         )}
       </AnimatePresence>
 
-      {view !== 'stack3d' && (
-        <div className="absolute inset-x-0 bottom-0">
-          <ScrollProgressLine />
-        </div>
-      )}
+      <div className="absolute inset-x-0 bottom-0">
+        <ScrollProgressLine />
+      </div>
     </header>
   );
 }

@@ -214,6 +214,15 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidOwnerKey(data, userId) {
+      return data.keys().hasAll(['uid', 'secretKey', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'secretKey', 'createdAt', 'updatedAt']) &&
+        data.uid is string && isValidId(data.uid) && data.uid == userId &&
+        data.secretKey is string && data.secretKey.size() >= 10 && data.secretKey.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // 3. Admins Collection (Locked Read-Only Lookup)
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isBootstrappedAdmin());
@@ -305,6 +314,25 @@ service cloud.firestore {
 
         allow delete: if isValidId(userId) && isValidId(draftId) && (isOwner(userId) || isAdmin());
       }
+    }
+
+    // 6. Strictly Owner-Only Secret User Keys (Invisible to Learners)
+    match /ownerKeys/{userId} {
+      allow get: if isValidId(userId) && isBootstrappedAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() &&
+        isValidId(userId) &&
+        isValidOwnerKey(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isBootstrappedAdmin() &&
+        isValidId(userId) &&
+        isValidOwnerKey(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['secretKey', 'updatedAt']);
+      allow delete: if isValidId(userId) && isBootstrappedAdmin();
     }
   }
 }

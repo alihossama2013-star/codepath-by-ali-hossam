@@ -51,6 +51,13 @@ export interface RemoteDraftDoc {
   updatedAt?: unknown;
 }
 
+export interface OwnerSecretKeyDoc {
+  uid: string;
+  secretKey: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
 function sanitizeStringArray(arr: string[] | undefined, maxLen: number): string[] {
@@ -506,6 +513,68 @@ export async function fetchDraftsForOwner(targetUid: string): Promise<RemoteDraf
     return snap.docs.map((d) => d.data() as RemoteDraftDoc);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export function generateOwnerSecretKey(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(12);
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  const chars = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+  return `AH-${chars.slice(0, 4)}-${chars.slice(4, 8)}-${chars.slice(8, 12)}`;
+}
+
+export async function fetchAllOwnerKeysForAdmin(): Promise<Record<string, OwnerSecretKeyDoc>> {
+  const path = 'ownerKeys';
+  try {
+    const q = query(collection(db, 'ownerKeys'), limit(300));
+    const snap = await getDocs(q);
+    const map: Record<string, OwnerSecretKeyDoc> = {};
+    for (const d of snap.docs) {
+      const data = d.data() as OwnerSecretKeyDoc;
+      if (data?.uid) {
+        map[data.uid] = data;
+      }
+    }
+    return map;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveOwnerKeyForAdmin(
+  uid: string,
+  secretKey: string,
+  exists: boolean
+): Promise<void> {
+  const path = `ownerKeys/${uid}`;
+  try {
+    const ref = doc(db, 'ownerKeys', uid);
+    if (!exists) {
+      await setDoc(ref, {
+        uid,
+        secretKey,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        secretKey,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      exists ? OperationType.UPDATE : OperationType.CREATE,
+      path
+    );
   }
 }
 

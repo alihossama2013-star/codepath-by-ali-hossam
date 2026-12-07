@@ -96,9 +96,6 @@ const enrichedBaseLessons: Lesson[] = [
     ? {
         ...lesson,
         explanation: enrichment.explanation,
-        imageUrl: enrichment.imageUrl,
-        imageAlt: enrichment.imageAlt,
-        imageCaption: enrichment.imageCaption,
       }
     : lesson;
 
